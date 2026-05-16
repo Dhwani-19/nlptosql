@@ -1,0 +1,888 @@
+version: 1
+name: cashflo_discovered_semantic_layer_draft
+description: >
+  Auto-generated draft semantic layer from SQLite metadata.
+  Human review is required before using this for NLP-to-SQL generation.
+
+tables:
+  approval_matrix:
+    description: "Draft description for approval matrix. Refine this with business context."
+    row_count: 4
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      min_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for min amount. Refine this with business context."
+      max_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for max amount. Refine this with business context."
+      approver_role:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approver role. Refine this with business context."
+      approver_name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approver name. Refine this with business context."
+      approver_email:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approver email. Refine this with business context."
+
+  companies:
+    description: "Draft description for companies. Refine this with business context."
+    row_count: 2
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for name. Refine this with business context."
+      gstin:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for gstin. Refine this with business context."
+      pan:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for pan. Refine this with business context."
+      state_code:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for state code. Refine this with business context."
+      city:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for city. Refine this with business context."
+      is_buyer:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: "1"
+        meaning: "Draft meaning for is buyer. Refine this with business context."
+
+  departments:
+    description: "Draft description for departments. Refine this with business context."
+    row_count: 5
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      company_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for company id. Refine this with business context."
+      name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for name. Refine this with business context."
+      head_name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for head name. Refine this with business context."
+      head_email:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for head email. Refine this with business context."
+      budget_annual:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for budget annual. Refine this with business context."
+
+  grn_line_items:
+    description: "Draft description for grn line items. Refine this with business context."
+    row_count: 188
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      grn_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for grn id. Refine this with business context."
+      product_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for product id. Refine this with business context."
+      po_line_item_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po line item id. Refine this with business context."
+      quantity_received:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for quantity received. Refine this with business context."
+      quantity_rejected:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: "0"
+        meaning: "Draft meaning for quantity rejected. Refine this with business context."
+      remarks:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for remarks. Refine this with business context."
+
+  grns:
+    description: "Draft description for grns. Refine this with business context."
+    row_count: 68
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      grn_number:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for grn number. Refine this with business context."
+      po_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po id. Refine this with business context."
+      vendor_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for vendor id. Refine this with business context."
+      grn_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for grn date. Refine this with business context."
+      received_by:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for received by. Refine this with business context."
+      status:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for status. Refine this with business context."
+
+  invoice_line_items:
+    description: "Draft description for invoice line items. Refine this with business context."
+    row_count: 281
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      invoice_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for invoice id. Refine this with business context."
+      product_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for product id. Refine this with business context."
+      description:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for description. Refine this with business context."
+      hsn_code:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for hsn code. Refine this with business context."
+      quantity:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for quantity. Refine this with business context."
+      unit_rate:
+        type: decimal
+        sqlite_type: "DECIMAL(12,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for unit rate. Refine this with business context."
+      total_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for total amount. Refine this with business context."
+      cgst:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: "0"
+        meaning: "Draft meaning for cgst. Refine this with business context."
+      sgst:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: "0"
+        meaning: "Draft meaning for sgst. Refine this with business context."
+      igst:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: "0"
+        meaning: "Draft meaning for igst. Refine this with business context."
+
+  invoices:
+    description: "Draft description for invoices. Refine this with business context."
+    row_count: 101
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      invoice_number:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for invoice number. Refine this with business context."
+      vendor_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for vendor id. Refine this with business context."
+      company_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for company id. Refine this with business context."
+      po_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po id. Refine this with business context."
+      invoice_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for invoice date. Refine this with business context."
+      due_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for due date. Refine this with business context."
+      total_taxable_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for total taxable amount. Refine this with business context."
+      total_tax:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for total tax. Refine this with business context."
+      grand_total:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for grand total. Refine this with business context."
+      currency:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: "'INR'"
+        meaning: "Draft meaning for currency. Refine this with business context."
+      status:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for status. Refine this with business context."
+      deviation_type:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for deviation type. Refine this with business context."
+      deviation_details:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for deviation details. Refine this with business context."
+      approved_by:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approved by. Refine this with business context."
+      approval_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approval date. Refine this with business context."
+      created_at:
+        type: timestamp
+        sqlite_type: "TIMESTAMP"
+        nullable: true
+        primary_key: false
+        default: "CURRENT_TIMESTAMP"
+        meaning: "Draft meaning for created at. Refine this with business context."
+
+  payments:
+    description: "Draft description for payments. Refine this with business context."
+    row_count: 38
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      invoice_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for invoice id. Refine this with business context."
+      payment_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for payment date. Refine this with business context."
+      amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for amount. Refine this with business context."
+      payment_mode:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for payment mode. Refine this with business context."
+      reference_number:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for reference number. Refine this with business context."
+      bank_account:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for bank account. Refine this with business context."
+
+  po_line_items:
+    description: "Draft description for po line items. Refine this with business context."
+    row_count: 218
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      po_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po id. Refine this with business context."
+      product_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for product id. Refine this with business context."
+      quantity:
+        type: decimal
+        sqlite_type: "DECIMAL(10,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for quantity. Refine this with business context."
+      unit_rate:
+        type: decimal
+        sqlite_type: "DECIMAL(12,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for unit rate. Refine this with business context."
+      total_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for total amount. Refine this with business context."
+      tax_rate:
+        type: decimal
+        sqlite_type: "DECIMAL(5,2)"
+        nullable: true
+        primary_key: false
+        default: "18.00"
+        meaning: "Draft meaning for tax rate. Refine this with business context."
+
+  products:
+    description: "Draft description for products. Refine this with business context."
+    row_count: 12
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      code:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for code. Refine this with business context."
+      name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for name. Refine this with business context."
+      category:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for category. Refine this with business context."
+      hsn_code:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for hsn code. Refine this with business context."
+      unit:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: "'NOS'"
+        meaning: "Draft meaning for unit. Refine this with business context."
+      standard_rate:
+        type: decimal
+        sqlite_type: "DECIMAL(12,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for standard rate. Refine this with business context."
+
+  purchase_orders:
+    description: "Draft description for purchase orders. Refine this with business context."
+    row_count: 80
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      po_number:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po number. Refine this with business context."
+      company_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for company id. Refine this with business context."
+      vendor_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for vendor id. Refine this with business context."
+      department_id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for department id. Refine this with business context."
+      po_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for po date. Refine this with business context."
+      total_amount:
+        type: decimal
+        sqlite_type: "DECIMAL(15,2)"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for total amount. Refine this with business context."
+      status:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for status. Refine this with business context."
+      approved_by:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for approved by. Refine this with business context."
+      created_at:
+        type: timestamp
+        sqlite_type: "TIMESTAMP"
+        nullable: true
+        primary_key: false
+        default: "CURRENT_TIMESTAMP"
+        meaning: "Draft meaning for created at. Refine this with business context."
+
+  vendors:
+    description: "Draft description for vendors. Refine this with business context."
+    row_count: 15
+    primary_key: id
+    columns:
+      id:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: true
+        default: null
+        meaning: "Draft meaning for id. Refine this with business context."
+      name:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: false
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for name. Refine this with business context."
+      gstin:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for gstin. Refine this with business context."
+      pan:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for pan. Refine this with business context."
+      state_code:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for state code. Refine this with business context."
+      city:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for city. Refine this with business context."
+      payment_terms_days:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: "30"
+        meaning: "Draft meaning for payment terms days. Refine this with business context."
+      is_watchlist:
+        type: integer
+        sqlite_type: "INTEGER"
+        nullable: true
+        primary_key: false
+        default: "0"
+        meaning: "Draft meaning for is watchlist. Refine this with business context."
+      rating:
+        type: text
+        sqlite_type: "TEXT"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for rating. Refine this with business context."
+      onboarded_date:
+        type: date
+        sqlite_type: "DATE"
+        nullable: true
+        primary_key: false
+        default: null
+        meaning: "Draft meaning for onboarded date. Refine this with business context."
+
+relationships:
+  - name: departments_to_companies
+    from: departments.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: grn_line_items_to_po_line_items
+    from: grn_line_items.po_line_item_id
+    to: po_line_items.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: grn_line_items_to_products
+    from: grn_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: grn_line_items_to_grns
+    from: grn_line_items.grn_id
+    to: grns.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: grns_to_vendors
+    from: grns.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: grns_to_purchase_orders
+    from: grns.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: invoice_line_items_to_products
+    from: invoice_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: invoice_line_items_to_invoices
+    from: invoice_line_items.invoice_id
+    to: invoices.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: invoices_to_purchase_orders
+    from: invoices.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: invoices_to_companies
+    from: invoices.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: invoices_to_vendors
+    from: invoices.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: payments_to_invoices
+    from: payments.invoice_id
+    to: invoices.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: po_line_items_to_products
+    from: po_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: po_line_items_to_purchase_orders
+    from: po_line_items.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: purchase_orders_to_departments
+    from: purchase_orders.department_id
+    to: departments.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: purchase_orders_to_vendors
+    from: purchase_orders.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+  - name: purchase_orders_to_companies
+    from: purchase_orders.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: "Draft relationship meaning. Refine this with business context."
+
+metrics: {}
+business_terms: {}
+time_expressions: {}
+ambiguity_rules: {}
+query_templates: {}
+sql_safety:
+  allowed_statement_types: [SELECT]
+  allow_multiple_statements: false

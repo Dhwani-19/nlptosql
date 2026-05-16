@@ -1,0 +1,525 @@
+version: 1
+name: cashflo_ap_semantic_layer
+description: >
+  Business semantic layer for the Cashflo B2B accounts payable automation
+  database. It maps business questions to safe SQLite queries over companies,
+  departments, vendors, purchase orders, goods receipt notes, invoices, invoice
+  line items, payments, products, and approval rules.
+
+default_currency: INR
+
+business_terms:
+  invoices:
+    synonyms: [invoice, invoices, bill, bills, payable, payables, vendor bill]
+    resolves_to: invoices
+  unpaid:
+    synonyms: [unpaid, pending payment, outstanding, not paid, open bills]
+    resolves_to:
+      table: invoices
+      filter: invoices.status IN ('received', 'validated', 'approved', 'on_hold', 'partially_paid')
+  paid:
+    synonyms: [paid, settled, payment completed, closed payment]
+    resolves_to:
+      table: invoices
+      filter: invoices.status = 'paid'
+  overdue:
+    synonyms: [overdue, past due, delayed, late payment]
+    resolves_to:
+      table: invoices
+      filter: invoices.due_date < DATE('now') AND invoices.status != 'paid'
+  revenue:
+    synonyms: [revenue, realized invoice value, paid invoice value]
+    resolves_to: metrics.revenue
+  invoice_volume:
+    synonyms: [invoice volume, number of invoices, invoice count, bills count]
+    resolves_to: metrics.invoice_count
+
+tables:
+  companies:
+    description: Buyer companies using the Cashflo platform.
+    synonyms: [company, companies, buyer, buyers, entity, entities]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique company identifier. }
+      name: { type: text, meaning: Legal name of the buyer company. }
+      gstin: { type: text, meaning: Company GST registration number. }
+      pan: { type: text, meaning: Company PAN tax identifier. }
+      state_code: { type: text, meaning: GST state code for the company location. }
+      city: { type: text, meaning: City where the company is located. }
+      is_buyer: { type: boolean, meaning: Whether this company is a buyer in the AP process. }
+
+  departments:
+    description: Internal departments that raise purchase orders and own budgets.
+    synonyms: [department, departments, function, business unit, team]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique department identifier. }
+      company_id: { type: integer, meaning: Buyer company that owns this department. }
+      name: { type: text, meaning: Department name such as Engineering, HR, Operations, or Marketing. }
+      head_name: { type: text, meaning: Name of the department head. }
+      head_email: { type: text, meaning: Email address of the department head. }
+      budget_annual: { type: decimal, meaning: Annual budget allocated to the department in INR. }
+
+  vendors:
+    description: Suppliers that provide goods or services and raise invoices.
+    synonyms: [vendor, vendors, supplier, suppliers, merchant, payee]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique vendor identifier. }
+      name: { type: text, meaning: Vendor or supplier business name. }
+      gstin: { type: text, meaning: Vendor GST registration number. }
+      pan: { type: text, meaning: Vendor PAN tax identifier. }
+      state_code: { type: text, meaning: Vendor GST state code. }
+      city: { type: text, meaning: Vendor city. }
+      payment_terms_days: { type: integer, meaning: Contracted payment terms in days. }
+      is_watchlist: { type: boolean, meaning: Whether the vendor is flagged for additional review. }
+      rating: { type: enum, values: [A, B, C, D], meaning: Vendor rating, where A is the strongest rating. }
+      onboarded_date: { type: date, meaning: Date the vendor was onboarded. }
+
+  products:
+    description: Goods or services bought from vendors and referenced in PO, GRN, and invoice line items.
+    synonyms: [product, products, item, items, sku, material, service]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique product identifier. }
+      code: { type: text, meaning: Internal product or service code. }
+      name: { type: text, meaning: Product or service name. }
+      category: { type: text, meaning: Product category used for spend analysis. }
+      hsn_code: { type: text, meaning: HSN tax classification code. }
+      unit: { type: text, meaning: Unit of measure. }
+      standard_rate: { type: decimal, meaning: Standard expected rate for the product in INR. }
+
+  purchase_orders:
+    description: Approved or draft purchase commitments raised by departments for vendors.
+    synonyms: [purchase order, purchase orders, po, pos, order, orders]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique purchase order identifier. }
+      po_number: { type: text, meaning: Human-readable purchase order number. }
+      company_id: { type: integer, meaning: Buyer company for the purchase order. }
+      vendor_id: { type: integer, meaning: Vendor receiving the purchase order. }
+      department_id: { type: integer, meaning: Department that raised the purchase order. }
+      po_date: { type: date, meaning: Date the purchase order was created. }
+      total_amount: { type: decimal, meaning: Total purchase order value in INR. }
+      status: { type: enum, values: [draft, approved, partially_received, received, closed, cancelled], meaning: Purchase order lifecycle status. }
+      approved_by: { type: text, meaning: Person who approved the purchase order. }
+      created_at: { type: timestamp, meaning: Timestamp when the purchase order record was created. }
+
+  po_line_items:
+    description: Product-level breakdown of purchase orders.
+    synonyms: [po line item, po line items, purchase order lines, ordered items]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique purchase order line item identifier. }
+      po_id: { type: integer, meaning: Purchase order containing this line. }
+      product_id: { type: integer, meaning: Product ordered on this line. }
+      quantity: { type: decimal, meaning: Ordered quantity. }
+      unit_rate: { type: decimal, meaning: Agreed unit price in INR. }
+      total_amount: { type: decimal, meaning: Line amount before tax in INR. }
+      tax_rate: { type: decimal, meaning: Tax percentage applied to this line. }
+
+  grns:
+    description: Goods receipt notes confirming goods or services received against purchase orders.
+    synonyms: [grn, grns, goods receipt, goods received, receipt note]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique goods receipt note identifier. }
+      grn_number: { type: text, meaning: Human-readable goods receipt note number. }
+      po_id: { type: integer, meaning: Purchase order associated with the receipt. }
+      vendor_id: { type: integer, meaning: Vendor that supplied the received goods or services. }
+      grn_date: { type: date, meaning: Date goods or services were received. }
+      received_by: { type: text, meaning: Person who recorded the receipt. }
+      status: { type: enum, values: [draft, confirmed, partial], meaning: Receipt confirmation status. }
+
+  grn_line_items:
+    description: Product-level quantities received or rejected in goods receipt notes.
+    synonyms: [grn line item, grn line items, received items, receipt lines]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique goods receipt line item identifier. }
+      grn_id: { type: integer, meaning: Goods receipt note containing this line. }
+      product_id: { type: integer, meaning: Product received on this line. }
+      po_line_item_id: { type: integer, meaning: Purchase order line matched to this receipt line. }
+      quantity_received: { type: decimal, meaning: Quantity accepted as received. }
+      quantity_rejected: { type: decimal, meaning: Quantity rejected during receipt. }
+      remarks: { type: text, meaning: Optional receipt remarks. }
+
+  invoices:
+    description: Vendor invoices or bills received for payment, including amounts, due dates, statuses, approvals, and matching deviations.
+    synonyms: [invoice, invoices, bill, bills, payable, payables, vendor bill, vendor invoices]
+    primary_key: id
+    default_date_column: invoice_date
+    columns:
+      id: { type: integer, meaning: Unique invoice identifier. }
+      invoice_number: { type: text, meaning: Human-readable vendor invoice number. }
+      vendor_id: { type: integer, meaning: Vendor that raised the invoice. }
+      company_id: { type: integer, meaning: Buyer company receiving the invoice. }
+      po_id: { type: integer, meaning: Purchase order matched to the invoice. }
+      invoice_date: { type: date, meaning: Date printed or issued on the invoice. }
+      due_date: { type: date, meaning: Date by which payment is due. }
+      total_taxable_amount: { type: decimal, meaning: Invoice amount before tax in INR. }
+      total_tax: { type: decimal, meaning: Total GST or tax amount in INR. }
+      grand_total: { type: decimal, meaning: Final invoice value including tax in INR. }
+      currency: { type: text, meaning: Invoice currency, usually INR. }
+      status: { type: enum, values: [received, validated, approved, rejected, on_hold, paid, partially_paid], meaning: Invoice processing and payment status. }
+      deviation_type: { type: text, meaning: Type of three-way match deviation between PO, GRN, and invoice. }
+      deviation_details: { type: text, meaning: Details explaining the matching deviation. }
+      approved_by: { type: text, meaning: Person who approved the invoice. }
+      approval_date: { type: date, meaning: Date the invoice was approved. }
+      created_at: { type: timestamp, meaning: Timestamp when the invoice record was created. }
+
+  invoice_line_items:
+    description: Product-level details billed on vendor invoices.
+    synonyms: [invoice line item, invoice line items, bill lines, billed items]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique invoice line item identifier. }
+      invoice_id: { type: integer, meaning: Invoice containing this line. }
+      product_id: { type: integer, meaning: Product billed on this line. }
+      description: { type: text, meaning: Vendor-provided line description. }
+      hsn_code: { type: text, meaning: HSN tax classification code used on the invoice line. }
+      quantity: { type: decimal, meaning: Billed quantity. }
+      unit_rate: { type: decimal, meaning: Billed unit rate in INR. }
+      total_amount: { type: decimal, meaning: Line amount before tax in INR. }
+      cgst: { type: decimal, meaning: Central GST amount for the line. }
+      sgst: { type: decimal, meaning: State GST amount for the line. }
+      igst: { type: decimal, meaning: Integrated GST amount for the line. }
+
+  payments:
+    description: Payments made against invoices, including amount, payment date, mode, and bank reference.
+    synonyms: [payment, payments, payout, payouts, amount paid, paid amount]
+    primary_key: id
+    default_date_column: payment_date
+    columns:
+      id: { type: integer, meaning: Unique payment identifier. }
+      invoice_id: { type: integer, meaning: Invoice paid by this payment. }
+      payment_date: { type: date, meaning: Date the payment was made. }
+      amount: { type: decimal, meaning: Payment amount in INR. }
+      payment_mode: { type: enum, values: [NEFT, RTGS, UPI, cheque], meaning: Payment method used. }
+      reference_number: { type: text, meaning: Bank or payment reference number. }
+      bank_account: { type: text, meaning: Bank account used for payment. }
+
+  approval_matrix:
+    description: Approval thresholds that map invoice or PO amount ranges to approver roles.
+    synonyms: [approval matrix, approval rules, approvers, approval threshold]
+    primary_key: id
+    columns:
+      id: { type: integer, meaning: Unique approval rule identifier. }
+      min_amount: { type: decimal, meaning: Minimum transaction amount for this approval rule. }
+      max_amount: { type: decimal, meaning: Maximum transaction amount for this approval rule. }
+      approver_role: { type: text, meaning: Role responsible for approval. }
+      approver_name: { type: text, meaning: Named approver or placeholder approver. }
+      approver_email: { type: text, meaning: Email address of the approver. }
+
+relationships:
+  - name: invoices_to_vendors
+    from: invoices.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: Each invoice is raised by one vendor.
+  - name: invoices_to_companies
+    from: invoices.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: Each invoice belongs to one buyer company.
+  - name: invoices_to_purchase_orders
+    from: invoices.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: Each invoice may be matched to a purchase order.
+  - name: purchase_orders_to_departments
+    from: purchase_orders.department_id
+    to: departments.id
+    type: many_to_one
+    business_meaning: Purchase orders are owned by departments.
+  - name: purchase_orders_to_vendors
+    from: purchase_orders.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: Purchase orders are issued to vendors.
+  - name: purchase_orders_to_companies
+    from: purchase_orders.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: Purchase orders belong to buyer companies.
+  - name: departments_to_companies
+    from: departments.company_id
+    to: companies.id
+    type: many_to_one
+    business_meaning: Departments belong to companies.
+  - name: invoice_line_items_to_invoices
+    from: invoice_line_items.invoice_id
+    to: invoices.id
+    type: many_to_one
+    business_meaning: Invoice lines roll up to invoices.
+  - name: invoice_line_items_to_products
+    from: invoice_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: Invoice lines identify billed products or services.
+  - name: payments_to_invoices
+    from: payments.invoice_id
+    to: invoices.id
+    type: many_to_one
+    business_meaning: Payments are applied to invoices.
+  - name: po_line_items_to_purchase_orders
+    from: po_line_items.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: Purchase order lines roll up to purchase orders.
+  - name: po_line_items_to_products
+    from: po_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: Purchase order lines identify ordered products or services.
+  - name: grns_to_purchase_orders
+    from: grns.po_id
+    to: purchase_orders.id
+    type: many_to_one
+    business_meaning: Goods receipts are recorded against purchase orders.
+  - name: grns_to_vendors
+    from: grns.vendor_id
+    to: vendors.id
+    type: many_to_one
+    business_meaning: Goods receipts are associated with vendors.
+  - name: grn_line_items_to_grns
+    from: grn_line_items.grn_id
+    to: grns.id
+    type: many_to_one
+    business_meaning: Goods receipt line items roll up to goods receipt notes.
+  - name: grn_line_items_to_products
+    from: grn_line_items.product_id
+    to: products.id
+    type: many_to_one
+    business_meaning: Goods receipt line items identify received products or services.
+  - name: grn_line_items_to_po_line_items
+    from: grn_line_items.po_line_item_id
+    to: po_line_items.id
+    type: many_to_one
+    business_meaning: Receipt lines are matched back to purchase order lines.
+
+join_paths:
+  invoices_to_departments:
+    description: Use this path for department-level invoice questions.
+    path:
+      - invoices.po_id = purchase_orders.id
+      - purchase_orders.department_id = departments.id
+  invoice_line_items_to_vendors:
+    description: Use this path for product spend by vendor.
+    path:
+      - invoice_line_items.invoice_id = invoices.id
+      - invoices.vendor_id = vendors.id
+  invoice_line_items_to_departments:
+    description: Use this path for product spend by department.
+    path:
+      - invoice_line_items.invoice_id = invoices.id
+      - invoices.po_id = purchase_orders.id
+      - purchase_orders.department_id = departments.id
+  payments_to_vendors:
+    description: Use this path for payment analysis by vendor.
+    path:
+      - payments.invoice_id = invoices.id
+      - invoices.vendor_id = vendors.id
+
+metrics:
+  total_invoice_value:
+    description: Total invoice value including tax.
+    sql: SUM(invoices.grand_total)
+    default_table: invoices
+  revenue:
+    description: Total value of invoices that have been fully paid.
+    sql: SUM(invoices.grand_total)
+    default_table: invoices
+    filters:
+      - invoices.status = 'paid'
+  outstanding:
+    description: Total unpaid or not fully paid invoice value.
+    sql: SUM(invoices.grand_total)
+    default_table: invoices
+    filters:
+      - invoices.status IN ('received', 'validated', 'approved', 'on_hold', 'partially_paid')
+  invoice_count:
+    description: Number of invoices.
+    sql: COUNT(invoices.id)
+    default_table: invoices
+  payment_amount:
+    description: Total amount paid through payment records.
+    sql: SUM(payments.amount)
+    default_table: payments
+  overdue_invoice_value:
+    description: Total invoice value past due and not fully paid.
+    sql: SUM(invoices.grand_total)
+    default_table: invoices
+    filters:
+      - invoices.due_date < DATE('now')
+      - invoices.status != 'paid'
+  average_vendor_rating:
+    description: Vendor rating is categorical and should not be averaged numerically.
+    sql: null
+    note: Use rating distribution or filter by rating instead.
+
+time_expressions:
+  default_date_columns:
+    invoices: invoice_date
+    payments: payment_date
+    purchase_orders: po_date
+    grns: grn_date
+    vendors: onboarded_date
+  rules:
+    last_month:
+      sqlite_filter: "{date_column} >= DATE('now', 'start of month', '-1 month') AND {date_column} < DATE('now', 'start of month')"
+    this_month:
+      sqlite_filter: "{date_column} >= DATE('now', 'start of month') AND {date_column} < DATE('now', 'start of month', '+1 month')"
+    last_quarter:
+      handling: compute concrete quarter start and end dates in Python before SQL generation
+      filter_template: "{date_column} >= DATE('{start_date}') AND {date_column} < DATE('{end_date}')"
+    this_quarter:
+      handling: compute concrete quarter start and end dates in Python before SQL generation
+      filter_template: "{date_column} >= DATE('{start_date}') AND {date_column} < DATE('{end_date}')"
+    year_to_date:
+      sqlite_filter: "{date_column} >= DATE('now', 'start of year') AND {date_column} <= DATE('now')"
+  date_column_selection:
+    invoice_questions: invoices.invoice_date
+    due_or_overdue_questions: invoices.due_date
+    payment_questions: payments.payment_date
+    purchase_order_questions: purchase_orders.po_date
+    goods_receipt_questions: grns.grn_date
+
+ambiguity_rules:
+  top_vendors:
+    trigger_examples:
+      - Who are our top 5 vendors?
+      - Show top suppliers.
+    preferred_behavior: ask_clarifying_question
+    clarification: Do you mean top vendors by invoice value, invoice count, rating, or payment amount?
+    default_if_forced: total_invoice_value
+  revenue_without_status_context:
+    rule: Revenue means paid invoice value, not all invoice value.
+  unpaid_without_status_context:
+    rule: Unpaid means invoice status is received, validated, approved, on_hold, or partially_paid.
+  date_range_without_entity:
+    rule: Use the default date column for the primary table inferred from the question.
+  compare_periods:
+    rule: Generate separate aggregates for each concrete period and label both result columns clearly.
+
+query_templates:
+  count_invoices_in_period:
+    question_examples:
+      - How many invoices were raised last month?
+    sql: |
+      SELECT COUNT(*) AS invoice_count
+      FROM invoices
+      WHERE {date_filter};
+  watchlist_vendors:
+    question_examples:
+      - List all vendors on the watchlist.
+    sql: |
+      SELECT vendors.id, vendors.name, vendors.city, vendors.rating
+      FROM vendors
+      WHERE vendors.is_watchlist = 1
+      ORDER BY vendors.name;
+  overdue_invoices_above_amount_by_vendor:
+    question_examples:
+      - Which vendors have overdue invoices greater than INR 1,00,000?
+    sql: |
+      SELECT vendors.name, SUM(invoices.grand_total) AS overdue_invoice_value
+      FROM invoices
+      JOIN vendors ON invoices.vendor_id = vendors.id
+      WHERE invoices.due_date < DATE('now')
+        AND invoices.status != 'paid'
+      GROUP BY vendors.id, vendors.name
+      HAVING SUM(invoices.grand_total) > {amount}
+      ORDER BY overdue_invoice_value DESC;
+  invoices_for_department:
+    question_examples:
+      - Show me all invoices for the Engineering department.
+    sql: |
+      SELECT invoices.invoice_number, vendors.name AS vendor_name, departments.name AS department_name,
+             invoices.invoice_date, invoices.due_date, invoices.grand_total, invoices.status
+      FROM invoices
+      JOIN vendors ON invoices.vendor_id = vendors.id
+      JOIN purchase_orders ON invoices.po_id = purchase_orders.id
+      JOIN departments ON purchase_orders.department_id = departments.id
+      WHERE departments.name = {department_name}
+      ORDER BY invoices.invoice_date DESC;
+  rank_vendors_by_invoice_value:
+    question_examples:
+      - Rank vendors by total invoice value.
+    sql: |
+      SELECT vendors.name,
+             SUM(invoices.grand_total) AS total_invoice_value,
+             RANK() OVER (ORDER BY SUM(invoices.grand_total) DESC) AS vendor_rank
+      FROM invoices
+      JOIN vendors ON invoices.vendor_id = vendors.id
+      GROUP BY vendors.id, vendors.name
+      ORDER BY vendor_rank;
+  vendor_running_payment_total:
+    question_examples:
+      - For each vendor, show the running total of payments received.
+    sql: |
+      SELECT vendors.name,
+             payments.payment_date,
+             payments.amount,
+             SUM(payments.amount) OVER (
+               PARTITION BY vendors.id
+               ORDER BY payments.payment_date, payments.id
+             ) AS running_payment_total
+      FROM payments
+      JOIN invoices ON payments.invoice_id = invoices.id
+      JOIN vendors ON invoices.vendor_id = vendors.id
+      ORDER BY vendors.name, payments.payment_date, payments.id;
+  previous_invoice_amount_by_vendor:
+    question_examples:
+      - Show each invoice alongside the previous invoice amount for the same vendor.
+    sql: |
+      SELECT vendors.name,
+             invoices.invoice_number,
+             invoices.invoice_date,
+             invoices.grand_total,
+             LAG(invoices.grand_total) OVER (
+               PARTITION BY vendors.id
+               ORDER BY invoices.invoice_date, invoices.id
+             ) AS previous_invoice_amount
+      FROM invoices
+      JOIN vendors ON invoices.vendor_id = vendors.id
+      ORDER BY vendors.name, invoices.invoice_date, invoices.id;
+
+sql_safety:
+  allowed_statement_types: [SELECT]
+  forbidden_keywords:
+    - INSERT
+    - UPDATE
+    - DELETE
+    - DROP
+    - ALTER
+    - CREATE
+    - REPLACE
+    - TRUNCATE
+    - ATTACH
+    - DETACH
+    - PRAGMA
+    - VACUUM
+  require_limit_for_detail_queries: true
+  default_limit: 100
+  max_limit: 500
+  allow_multiple_statements: false
+  allowed_functions:
+    - COUNT
+    - SUM
+    - AVG
+    - MIN
+    - MAX
+    - DATE
+    - STRFTIME
+    - COALESCE
+    - ROUND
+    - RANK
+    - DENSE_RANK
+    - ROW_NUMBER
+    - LAG
+    - LEAD
+  notes:
+    - Generated SQL must be read-only.
+    - Query only tables defined in this semantic layer.
+    - Prefer explicit joins from relationships or join_paths.
+    - Use parameter binding for user-provided values such as names, amounts, and dates.

@@ -1,0 +1,25 @@
+[project]
+name = "cashflo-nlp-to-sql"
+version = "0.1.0"
+description = "Semantic layer and NLP-to-SQL engine for the Cashflo hiring challenge."
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+cashflo-nlp-sql = "cashflo_nlp_sql.query_executor:main"
+
+[build-system]
+requires = ["setuptools>=69.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
